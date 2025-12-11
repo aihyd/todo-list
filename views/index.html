@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do App</title>
+    <link rel="stylesheet" href="/style.css">
+
+</head>
+<body>
+
+<div class="todo-container">
+    <h2>To-Do List ✨</h2>
+
+    <form action="/add" method="POST" class="add-form">
+        <input type="text" name="task" placeholder="Add your task" required>
+        <button type="submit">ADD</button>
+    </form>
+
+    <ul id="tasks"></ul>
+</div>
+
+<script>
+    async function loadTasks() {
+        const res = await fetch("/tasks");
+        const data = await res.json();
+        const list = document.getElementById("tasks");
+        list.innerHTML = "";
+
+        data.forEach(task => {
+            const li = document.createElement("li");
+
+           
+            const toggleForm = document.createElement("form");
+            toggleForm.method = "POST";
+            toggleForm.action = "/toggle";
+
+            const hiddenInput = document.createElement("input");
+            hiddenInput.type = "hidden";
+            hiddenInput.name = "id";
+            hiddenInput.value = task._id;
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = task.completed || false;
+            checkbox.onchange = async () => {
+                await fetch("/toggle", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: `id=${task._id}`
+                });
+                loadTasks();
+            };
+
+            toggleForm.appendChild(hiddenInput);
+            toggleForm.appendChild(checkbox);
+
+      
+            const span = document.createElement("span");
+            span.textContent = task.name;
+            span.className = `task-text ${task.completed ? "done" : ""}`;
+
+
+            const deleteForm = document.createElement("form");
+            deleteForm.method = "POST";
+            deleteForm.action = "/delete";
+
+            const deleteInput = document.createElement("input");
+            deleteInput.type = "hidden";
+            deleteInput.name = "id";
+            deleteInput.value = task._id;
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete";
+            deleteBtn.textContent = "✕";
+
+            deleteForm.appendChild(deleteInput);
+            deleteForm.appendChild(deleteBtn);
+
+          
+            li.appendChild(toggleForm);
+            li.appendChild(span);
+            li.appendChild(deleteForm);
+
+            list.appendChild(li);
+        });
+    }
+
+  
+    loadTasks();
+</script>
+
+</body>
+</html>
